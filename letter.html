@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mektubum 💌</title>
+
+<style>
+body{
+  margin:0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg,#1a0f1f,#2b1233,#140914);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  overflow:hidden;
+  color:white;
+}
+
+/* Arka planda yumuşak kalp efekti */
+body::before{
+  content:"";
+  position:absolute;
+  width:300%;
+  height:300%;
+  background: radial-gradient(circle at 20% 30%, rgba(255,100,150,0.15), transparent 25%),
+              radial-gradient(circle at 70% 60%, rgba(255,0,100,0.12), transparent 25%),
+              radial-gradient(circle at 40% 80%, rgba(255,120,180,0.10), transparent 25%);
+  animation: floatBg 18s infinite linear;
+}
+
+@keyframes floatBg{
+  0%{ transform: translate(-10%, -10%) rotate(0deg); }
+  50%{ transform: translate(-5%, -5%) rotate(180deg); }
+  100%{ transform: translate(-10%, -10%) rotate(360deg); }
+}
+
+.card{
+  position:relative;
+  width:min(650px,90%);
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(14px);
+  border:1px solid rgba(255,255,255,0.15);
+  border-radius:25px;
+  padding:25px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  z-index:2;
+  animation: fadeIn 1.2s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(20px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+h1{
+  text-align:center;
+  margin-bottom:15px;
+  font-size:24px;
+  letter-spacing:1px;
+  color:#ff9ac9;
+}
+
+p{
+  line-height:1.8;
+  font-size:16px;
+  color:rgba(255,255,255,0.85);
+}
+
+.back{
+  display:block;
+  margin-top:20px;
+  text-align:center;
+  color:#ff7eb6;
+  text-decoration:none;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+.back:hover{
+  color:white;
+  letter-spacing:1px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>Mektubum 💌</h1>
+
+  <p>
+  Güzelim..
+  </p>
+
+  <p>
+  Sevgilim, canımın içi, her şeyim…
+
+İyi dönemlerimiz de olabiliyor, kötü dönemlerimiz de olabiliyor; ama her zaman orta yolu bulup düzelebileceğimizi biliyorum.
+
+Sana bazen gösterdiğim kötü tepkiler için özür dilerim. Seni çok seviyorum. Sen benim her şeyimsin. “Her şeyim” derken gerçekten hayatımın her anının en önemli parçası olduğunu kastediyorum. Ailemsin. İyi ki hayatımdasın. Kırdıysam, üzdüysem ya da sinirlendirdiysem özür dilerim.
+
+Benim amacım aramızın kötü değil, iyi olması. Bunun için uğraşıyorum; ama bazen bunu yaparken seni üzebiliyor ya da sinirlendirebiliyorum. Tüm özürlerim bunun için.
+
+Seni çok seviyorum, can yoldaşım. ❤️
+  </p>
+
+  <a class="back" href="index.html">← Oyuna Geri Dön</a>
+</div>
+
+</body>
+</html>

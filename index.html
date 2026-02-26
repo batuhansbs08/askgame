@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini Puzzle 💗</title>
+  <style>
+    :root{
+      --bg:#0b0b10; --card:#141420; --txt:#f4f4ff; --muted:#b9b9d6;
+      --accent:#ff5aa5; --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background: radial-gradient(1200px 800px at 20% 10%, rgba(255,90,165,.20), transparent 45%),
+                  radial-gradient(900px 700px at 80% 30%, rgba(61,220,151,.12), transparent 55%),
+                  var(--bg);
+      color:var(--txt);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+    .app{
+      width:min(420px, 100%);
+      background: rgba(20,20,32,.9);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    header{
+      padding:16px 16px 10px;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      justify-content:space-between;
+    }
+    .title{display:flex; flex-direction:column; gap:4px;}
+    .title h1{font-size:18px; margin:0;}
+    .title p{margin:0; font-size:13px; color:var(--muted); line-height:1.35;}
+    .badge{
+      font-size:12px;
+      padding:8px 10px;
+      border-radius:999px;
+      background: rgba(255,90,165,.12);
+      border:1px solid rgba(255,90,165,.25);
+      color:#ffd3e8;
+      white-space:nowrap;
+    }
+    .content{padding: 10px 16px 16px;}
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tile{
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      overflow:hidden;
+      background: rgba(255,255,255,.04);
+      border: 2px solid rgba(255,255,255,.08);
+      box-shadow: 0 8px 20px rgba(0,0,0,.25);
+      transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+      touch-action: manipulation;
+    }
+    .tile img{width:100%; height:100%; object-fit:cover; display:block;}
+    .tile.selected{
+      transform: scale(0.985);
+      border-color: rgba(255,90,165,.65);
+      box-shadow: 0 10px 25px rgba(255,90,165,.18);
+    }
+    .row{display:flex; gap:10px; margin-top:14px;}
+    button{
+      flex:1; border:0;
+      background: rgba(255,255,255,.06);
+      color:var(--txt);
+      padding:12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      font-weight:700;
+      letter-spacing:.2px;
+    }
+    button.primary{
+      background: linear-gradient(135deg, rgba(255,90,165,.95), rgba(255,145,200,.85));
+      border: 1px solid rgba(255,255,255,.18);
+      color:#140010;
+    }
+    button:active{transform:scale(.99)}
+    .hint{
+      margin-top:12px;
+      padding:12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      color: var(--muted);
+      font-size:13px;
+      line-height:1.4;
+    }
+    .hint strong{color:#ffe6f2}
+
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+    .modal{
+      width:min(420px, 100%);
+      background: rgba(20,20,32,.96);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .mhead{
+      padding:16px;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px;
+    }
+    .modal h2{margin:0; font-size:18px;}
+    .mbody{padding: 0 16px 16px;}
+    .word{font-size:22px; color:#ffd3e8; font-weight:900; letter-spacing:.8px; margin:8px 0 10px;}
+    .finalimg{width:100%; border-radius: 18px; border:1px solid rgba(255,255,255,.12); overflow:hidden;}
+    .finalimg img{width:100%; display:block;}
+    .closebtn{width:auto; flex:0; padding:10px 12px;}
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="title">
+        <h1>Mini Puzzle 💗</h1>
+        <p>Parçaya dokun → diğerine dokun: yer değiştirir.</p>
+      </div>
+      <div class="badge" id="stageBadge">Bölüm 1 / 4</div>
+    </header>
+
+    <div class="content">
+      <div class="grid" id="grid"></div>
+
+      <div class="row">
+        <button id="shuffleBtn">Karıştır</button>
+        <button class="primary" id="checkBtn">Kontrol Et</button>
+      </div>
+
+      <div class="hint">
+        Her bölümde bir kelime gizli 💌 <strong>4 kelime</strong> bitince “Mektubumu Oku” sürprizi geliyor.
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <div class="mhead">
+        <h2 id="modalTitle">🎀</h2>
+        <button class="closebtn" id="modalClose">Kapat</button>
+      </div>
+      <div class="mbody" id="modalBody"></div>
+    </div>
+  </div>
+
+<script>
+  // 4 bölüm ve kelimeler
+  const stages = [
+    { word: "SENİ",      pieces: ["img/stage1/1.jpg","img/stage1/2.jpg","img/stage1/3.jpg","img/stage1/4.jpg"] },
+    { word: "ÇOK",       pieces: ["img/stage2/1.jpg","img/stage2/2.jpg","img/stage2/3.jpg","img/stage2/4.jpg"] },
+    { word: "SEVİYORUM", pieces: ["img/stage3/1.jpg","img/stage3/2.jpg","img/stage3/3.jpg","img/stage3/4.jpg"] },
+    { word: "SEVGİLİM",  pieces: ["img/stage4/1.jpg","img/stage4/2.jpg","img/stage4/3.jpg","img/stage4/4.jpg"] },
+  ];
+
+  const final = {
+    image: "img/final.jpg",
+    message: "Bunu okurken gülümsüyorsan… işte benim dünyam sensin 💗",
+    letterUrl: "letter.html"
+  };
+
+  let stageIndex = 0;
+  let order = [0,1,2,3];
+  let selected = null;
+  const completedWords = [];
+
+  const grid = document.getElementById("grid");
+  const stageBadge = document.getElementById("stageBadge");
+  const shuffleBtn = document.getElementById("shuffleBtn");
+  const checkBtn = document.getElementById("checkBtn");
+  const overlay = document.getElementById("overlay");
+  const modalBody = document.getElementById("modalBody");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalClose = document.getElementById("modalClose");
+
+  function setBadge(){ stageBadge.textContent = `Bölüm ${stageIndex+1} / ${stages.length}`; }
+
+  function shuffle(arr){
+    for(let i=arr.length-1; i>0; i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function render(){
+    grid.innerHTML = "";
+    const stage = stages[stageIndex];
+    setBadge();
+
+    order.forEach((pieceIdx, cellIdx) => {
+      const tile = document.createElement("div");
+      tile.className = "tile";
+      if(selected === cellIdx) tile.classList.add("selected");
+
+      const img = document.createElement("img");
+      img.alt = `parça ${pieceIdx+1}`;
+      img.src = stage.pieces[pieceIdx];
+
+      tile.appendChild(img);
+      tile.addEventListener("click", () => onTileClick(cellIdx));
+      grid.appendChild(tile);
+    });
+  }
+
+  function onTileClick(cellIdx){
+    if(selected === null){ selected = cellIdx; render(); return; }
+    if(selected === cellIdx){ selected = null; render(); return; }
+    [order[selected], order[cellIdx]] = [order[cellIdx], order[selected]];
+    selected = null;
+    render();
+  }
+
+  function isSolved(){ return order.every((v,i) => v === i); }
+
+  function openModal(title, html){
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    overlay.style.display = "flex";
+  }
+  function closeModal(){ overlay.style.display = "none"; }
+
+  function celebrateStage(){
+    const word = stages[stageIndex].word;
+    completedWords.push(word);
+    const combined = completedWords.join(" ");
+
+    openModal(
+      "Bölüm tamamlandı 🎀",
+      `
+        <div class="word">${word}</div>
+        <div style="color:rgba(255,255,255,.75); font-size:14px; line-height:1.5;">
+          Şu ana kadar: <strong style="color:#ffe6f2">${combined}</strong><br><br>
+          ${stageIndex < stages.length-1 ? "Bir sonraki bölüme geçelim mi? 💞" : "Hepsi tamam… sürpriz zamanı ✨"}
+        </div>
+        <div class="row" style="margin-top:14px;">
+          <button class="primary" id="nextBtn">${stageIndex < stages.length-1 ? "Sonraki Bölüm" : "Sürprizi Göster"}</button>
+        </div>
+      `
+    );
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      closeModal();
+      if(stageIndex < stages.length-1){
+        stageIndex++;
+        order = shuffle([0,1,2,3]);
+        selected = null;
+        render();
+      } else {
+        showFinal(combined);
+      }
+    });
+  }
+
+  function showFinal(combined){
+    openModal(
+      combined + " 💗",
+      `
+        <div class="finalimg">
+          <img src="${final.image}" alt="final">
+        </div>
+        <div style="margin-top:12px; color:rgba(255,255,255,.78); font-size:14px; line-height:1.55;">
+          ${final.message}
+        </div>
+        <div class="row" style="margin-top:14px;">
+          <button class="primary" id="letterBtn">Mektubumu Oku 💌</button>
+        </div>
+      `
+    );
+
+    document.getElementById("letterBtn").addEventListener("click", () => {
+      window.location.href = final.letterUrl;
+    });
+  }
+
+  shuffleBtn.addEventListener("click", () => { order = shuffle(order); selected = null; render(); });
+
+  checkBtn.addEventListener("click", () => {
+    if(isSolved()) celebrateStage();
+    else openModal("Az kaldı 💞", `<div style="color:rgba(255,255,255,.78); font-size:14px; line-height:1.5;">Parçalar neredeyse tamam… biraz daha dene 😌</div>`);
+  });
+
+  modalClose.addEventListener("click", closeModal);
+  overlay.addEventListener("click", (e) => { if(e.target === overlay) closeModal(); });
+
+  order = shuffle([0,1,2,3]);
+  render();
+</script>
+</body>
+</html>
